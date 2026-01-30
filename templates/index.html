@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Price Predictor | Premium</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(14px);
+            padding: 35px;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+            color: #fff;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-size: 13px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+        }
+
+        .prediction-box {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.25);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .loading {
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2> Car Price Predictor</h2>
+    <p class="subtitle">Get accurate resale value instantly</p>
+
+    <form id="carForm">
+
+        <label>Car Company</label>
+        <select id="company" name="company" required
+                onchange="load_car_models(this.id,'car_models')">
+            {% for company in companies %}
+            <option value="{{ company }}">{{ company }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Car Model</label>
+        <select id="car_models" name="car_models" required></select>
+
+        <label>Year of Purchase</label>
+        <select id="year" name="year" required>
+            {% for year in years %}
+            <option value="{{ year }}">{{ year }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Fuel Type</label>
+        <select id="fuel_type" name="fuel_type" required>
+            {% for fuel in fuel_types %}
+            <option value="{{ fuel }}">{{ fuel }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Kilometres Driven</label>
+        <input type="number" id="kilo_driven" name="kilo_driven"
+               placeholder="e.g. 45000" required>
+
+        <button type="submit">Predict Price</button>
+    </form>
+
+    <div class="prediction-box">
+        <span id="prediction"></span>
+    </div>
+
+    <footer>
+        Powered by Rohit
+    </footer>
+</div>
+
+<script>
+    function load_car_models(company_id, car_model_id) {
+        var company = document.getElementById(company_id);
+        var car_model = document.getElementById(car_model_id);
+        car_model.innerHTML = "";
+
+        {% for company in companies %}
+        if (company.value == "{{ company }}") {
+            {% for model in car_models %}
+            {% if company in model %}
+            var opt = document.createElement("option");
+            opt.value = "{{ model }}";
+            opt.innerHTML = "{{ model }}";
+            car_model.appendChild(opt);
+            {% endif %}
+            {% endfor %}
+        }
+        {% endfor %}
+    }
+
+    document.getElementById("carForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        document.getElementById("prediction").innerHTML =
+            "<span class='loading'>Predicting price...</span>";
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", "/predict", true);
+        xhr.onload = function () {
+            document.getElementById("prediction").innerHTML =
+                "Car Price is: <strong>₹ " + xhr.responseText + "</strong>";
+        };
+        xhr.send(new FormData(this));
+    });
+</script>
+
+</body>
+</html>
