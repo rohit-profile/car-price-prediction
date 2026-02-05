@@ -1,11 +1,9 @@
 from flask import Flask,render_template,request,redirect
-from flask_cors import CORS,cross_origin
 import pickle
 import pandas as pd
 import numpy as np
 
 app=Flask(__name__)
-cors=CORS(app)
 model=pickle.load(open('model.pkl','rb'))
 car=pd.read_csv('clean_Car_data.csv')
 
@@ -21,7 +19,6 @@ def index():
 
 
 @app.route('/predict',methods=['POST'])
-@cross_origin()
 def predict():
 
     company=request.form.get('company')
